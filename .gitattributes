@@ -1,0 +1,3 @@
+# Every file is served byte for byte: never convert line endings.
+* -text
+content/** binary
