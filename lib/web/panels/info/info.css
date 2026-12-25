@@ -1,0 +1,52 @@
+/* The Database info panel. Theme tokens only (shell/theme.css), so light and dark come for free. */
+
+.info {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--cf-bg);
+}
+.info:focus { outline: none; }
+
+.info-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--cf-gap);
+  border-bottom: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+}
+
+.info-body {
+  overflow: auto;
+  padding: 8px var(--cf-gap) 16px;
+}
+
+.info-title { margin: 4px 0 6px; font-size: 1.4em; font-weight: 600; }
+.info-description { margin: 0 0 12px; max-width: 72ch; line-height: 1.45; white-space: pre-wrap; }
+.info-default {
+  margin-left: 0.8em;
+  font-size: var(--cf-size-small);
+  font-weight: normal;
+  color: var(--cf-faint);
+}
+.info-default::before { content: "("; }
+.info-default::after { content: ")"; }
+.info-loading, .info-failure { color: var(--cf-muted); }
+.info-failure { color: var(--cf-error); }
+
+.info-section { margin: 0 0 12px; }
+.info-heading {
+  margin: 0 0 4px;
+  font-size: var(--cf-size-small);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--cf-muted);
+  border-bottom: 1px solid var(--cf-rule);
+}
+.info-rows { border-collapse: collapse; font-size: var(--cf-size-small); }
+.info-rows th, .info-rows td { padding: 1px 12px 1px 0; vertical-align: top; text-align: left; }
+.info-label { font-weight: normal; color: var(--cf-muted); white-space: nowrap; min-width: 9em; }
+.info-value { white-space: pre-wrap; word-break: break-word; }
+.info-note { color: var(--cf-faint); white-space: pre-wrap; }

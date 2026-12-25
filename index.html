@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>WebAtomicFileDatabaseExplorer</title>
+  <link rel="stylesheet" href="./lib/web/shell/theme.css">
+</head>
+<body>
+  <!-- WebAtomicFileDatabaseExplorer static build (npm run build; scripts/build.js). Every URL here is RELATIVE: serve this folder from any prefix. The page
+       opens content/ beside itself first (npm run build -- --content <store>), and then reads nothing else; without it, open
+       index.html?store=<the store folder's URL> (absolute or relative; ?corpus=<the corpus's files>), or with no ?store= the page offers
+       "Open database…". docs/DEPLOY.md says how to serve a store. -->
+  <div id="app" data-index="content/" data-corpus="corpus/"></div>
+  <noscript>WebAtomicFileDatabaseExplorer needs JavaScript to read its store.</noscript>
+  <script type="module" src="./lib/web/shell/start.js"></script>
+</body>
+</html>

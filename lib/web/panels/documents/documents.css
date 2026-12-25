@@ -1,0 +1,502 @@
+/* The Documents panel: a reading column in a serif face, headings sized by level, a sticky breadcrumb row, a caret marker at the left of
+   the caret piece, links in the accent colour, quiet links as prose, notes in a panel along the bottom. Colours come from the shell's
+   --cf-* tokens (the note, keyboard-focused span and tooltip roles included); only the sixteen span colours are this panel's own. */
+
+.documents {
+  --documents-note: var(--cf-note);
+  --documents-focus-bg: var(--cf-focus-bg);
+  --documents-focus-fg: var(--cf-focus-fg);
+  --documents-tip-bg: var(--cf-tip-bg);
+  --documents-tip-fg: var(--cf-tip-fg);
+  --documents-code-bg: var(--cf-surface);
+  --documents-measure: var(--cf-reading-measure, 72ch);
+  --documents-step: calc(var(--cf-reading-size, 17px) * 1);   /* one indent step: about 2ch of the reading face, the model's 2 columns */
+  --documents-gutter: 40px;
+  --documents-red: #b91c1c; --documents-green: #15803d; --documents-yellow: #a16207; --documents-blue: #1d4ed8;
+  --documents-magenta: #a21caf; --documents-cyan: #0e7490;
+  --documents-brightred: #dc2626; --documents-brightgreen: #16a34a; --documents-brightyellow: #ca8a04; --documents-brightblue: #2563eb;
+  --documents-brightmagenta: #c026d3; --documents-brightcyan: #0891b2;
+
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  background: var(--cf-bg);
+  color: var(--cf-fg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .documents {
+    --documents-red: #f87171; --documents-green: #4ade80; --documents-yellow: #facc15; --documents-blue: #93c5fd;
+    --documents-magenta: #f0abfc; --documents-cyan: #67e8f9;
+    --documents-brightred: #fca5a5; --documents-brightgreen: #86efac; --documents-brightyellow: #fde68a; --documents-brightblue: #bfdbfe;
+    --documents-brightmagenta: #f5d0fe; --documents-brightcyan: #a5f3fc;
+  }
+}
+:root[data-theme="dark"] .documents {
+  --documents-red: #f87171; --documents-green: #4ade80; --documents-yellow: #facc15; --documents-blue: #93c5fd;
+  --documents-magenta: #f0abfc; --documents-cyan: #67e8f9;
+  --documents-brightred: #fca5a5; --documents-brightgreen: #86efac; --documents-brightyellow: #fde68a; --documents-brightblue: #bfdbfe;
+  --documents-brightmagenta: #f5d0fe; --documents-brightcyan: #a5f3fc;
+}
+
+/* ---- title line and toolbar ------------------------------------------------------------------------------------------------------ */
+
+.documents-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--cf-rule);
+  font: var(--cf-size-small, 12px)/1 var(--cf-font-ui);
+  color: var(--cf-muted);
+}
+.documents-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
+.documents-position {
+  flex: none;
+  border: 1px solid transparent;
+  border-radius: var(--cf-radius);
+  background: none;
+  color: var(--cf-muted);
+  font: var(--cf-size-small, 12px)/1 var(--cf-font-mono);
+  padding: 4px 6px;
+  cursor: pointer;
+}
+.documents-position:hover { border-color: var(--cf-border); color: var(--cf-fg); }
+.documents-position[hidden], .documents-jump[hidden] { display: none; }
+.documents-jump { flex: none; }
+.documents-jump-input { width: 16ch; padding: 2px 6px; font-size: var(--cf-size-small, 12px); }
+.documents-toolbar { display: flex; align-items: center; gap: 1px; flex: none; }
+.documents-tool {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--cf-radius);
+  background: none;
+  color: var(--cf-muted);
+  cursor: pointer;
+}
+.documents-tool:hover { background: var(--cf-surface); color: var(--cf-fg); }
+.documents-tool-sep { width: 1px; height: 14px; margin: 0 4px; background: var(--cf-border); }
+
+.documents-progress { height: 2px; background: transparent; }
+.documents-progress-bar { height: 100%; width: 0; background: var(--cf-accent); opacity: 0.55; transition: width 120ms linear; }
+
+/* ---- the breadcrumb row (sticky: it sits outside the scroller) ------------------------------------------------------------------ */
+
+.documents-crumbs {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 34px;
+  padding: 0 max(16px, calc((100% - var(--documents-measure)) / 2 - 2px));
+  overflow: hidden;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--cf-rule);
+  background: var(--cf-bg);
+  font: 600 13.5px/1 var(--cf-font-serif);
+  letter-spacing: 0.01em;
+  color: var(--cf-fg);
+}
+.documents-crumb {
+  flex: none;
+  border: 0;
+  padding: 3px 0 3px 2px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  white-space: pre;
+}
+.documents-crumb[hidden] { display: none; }
+.documents-crumb:hover .documents-crumb-name { text-decoration: underline; text-underline-offset: 3px; }
+.documents-crumb:last-child { color: var(--cf-fg); }
+.documents-crumb:not(:last-child) { color: var(--cf-muted); }
+.documents-crumb-sep { padding: 0 0.35em 0 0.2em; color: var(--cf-faint); }
+.documents-crumb-elision { flex: none; color: var(--cf-faint); padding-right: 0.2em; cursor: default; }
+
+/* ---- the Contents pane, the splitter and the text beside them (ReadingView) ---------------------------------------------------- */
+
+/* One grid: the pane down the left (spanning the breadcrumb row and the body), a splitter, then the breadcrumb row over the reading pane. */
+.documents-main {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--documents-contents-width, 20%) 5px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+}
+.documents-main > .documents-contents { grid-column: 1; grid-row: 1 / span 2; }
+.documents-main > .documents-splitter { grid-column: 2; grid-row: 1 / span 2; }
+.documents-main > .documents-crumbs { grid-column: 3; grid-row: 1; }
+.documents-main > .documents-bodyarea { grid-column: 3; grid-row: 2; }
+.documents-main.is-contents-hidden, .documents-main.is-narrow { grid-template-columns: 0 0 minmax(0, 1fr); }
+.documents-main.is-contents-hidden > .documents-splitter, .documents-main.is-narrow > .documents-splitter { display: none; }
+/* 80 characters of the panel's own face: under it the pane floats over the text (OVERLAY_BELOW_CHARS). */
+.documents-width-probe { position: absolute; visibility: hidden; pointer-events: none; width: 80ch; height: 0; font: var(--cf-size, 14px)/1.4 var(--cf-font-ui); }
+
+.documents-contents {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-right: 1px solid var(--cf-border);
+  background: var(--cf-bg);
+  font: var(--cf-size, 14px)/1.4 var(--cf-font-ui);
+}
+.documents-contents[hidden] { display: none; }
+/* NARROW: an overlay over the text's left side, closed until opened, at least wide enough to read a heading. */
+.documents-main.is-narrow > .documents-contents {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: min(max(32ch, var(--documents-contents-width, 20%)), calc(100% - 2ch));
+  z-index: 7;
+  box-shadow: 4px 0 16px rgb(0 0 0 / 0.25);
+}
+.documents-contents-list { position: relative; height: 100%; overflow-y: auto; overflow-x: hidden; outline: none; }
+.documents-contents-list:focus-visible { outline: none; }
+.documents-contents-spacer { width: 1px; }
+.documents-contents-items { position: absolute; left: 0; right: 0; top: 0; }
+.documents-contents-row {
+  position: absolute; left: 0; right: 0;
+  height: var(--cf-row); min-height: 0;
+  white-space: nowrap; overflow: hidden;
+  cursor: pointer;
+  padding-right: 6px;
+}
+.documents-contents-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* The selection is the list's pick (.cf-row.is-selected); with the keyboard in the pane it also carries the focus colour's edge. */
+.documents-contents-list:focus .documents-contents-row.is-selected { box-shadow: inset 3px 0 0 var(--cf-focus); }
+/* The caret's place: the document and every heading containing the caret line. */
+.documents-contents-row.is-caret-place { font-weight: 700; }
+.documents-contents-toggle { flex: none; display: inline-block; width: 1.25em; text-align: center; color: var(--cf-faint); }
+.documents-contents-message { padding: 0.6em 0.8em; }
+.documents-contents-message[hidden] { display: none; }
+
+.documents-splitter { cursor: col-resize; background: var(--cf-border); outline: none; touch-action: none; }
+.documents-splitter:hover, .documents-splitter.is-dragging, .documents-splitter:focus-visible { background: var(--cf-accent); }
+
+/* ---- the reading pane --------------------------------------------------------------------------------------------------------- */
+
+.documents-bodyarea { position: relative; min-height: 0; }
+.documents-pane {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overflow-anchor: none;   /* anchoring is done by hand: the window grows and shrinks at both ends */
+  outline: none;
+  scrollbar-gutter: stable;
+}
+/* The pane's focus is shown by the caret marker itself; no ring around the whole page. */
+.documents-pane:focus-visible { outline: none; }
+
+.documents-column {
+  box-sizing: content-box;
+  max-width: var(--documents-measure);
+  margin: 0 auto;
+  padding: 18px var(--documents-gutter) 48px;
+  font-family: var(--cf-font-serif);
+  font-size: var(--cf-reading-size, 17px);
+  line-height: 1.62;
+  color: var(--cf-fg);
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  -webkit-font-smoothing: antialiased;
+}
+/* A phone-width column cannot spare five full steps of ladder: the indent keeps its shape at half the step. */
+@media (max-width: 640px) { .documents { --documents-gutter: 16px; --documents-step: calc(var(--cf-reading-size, 17px) * 0.5); } }
+
+.documents-flow { display: flow-root; }
+.documents-probe { position: absolute; visibility: hidden; white-space: pre; pointer-events: none; }
+.documents-edge { padding: 0.6em 0; text-align: center; font: var(--cf-size-small, 12px)/1.4 var(--cf-font-ui); color: var(--cf-faint); }
+.documents-edge[hidden], .documents-placeholder[hidden] { display: none; }
+.documents-placeholder { padding: 3em 0; text-align: center; font: var(--cf-size, 14px)/1.5 var(--cf-font-ui); }
+
+.documents-piece {
+  --documents-indent: calc(min(max(var(--documents-level, 0) - var(--documents-top, 0), 0), 32) * var(--documents-step));
+  position: relative;
+  padding: 0.18em 0 0.18em var(--documents-indent);
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  hyphens: manual;
+}
+.documents-piece > p, .documents-piece > ul, .documents-piece > ol, .documents-piece > blockquote { margin: 0; }
+.documents-piece > ul, .documents-piece > ol { padding-left: 1.3em; }
+.documents-piece li + li { margin-top: 0.1em; }
+.documents-piece > blockquote { padding-left: 1em; border-left: 3px solid var(--cf-rule); color: var(--cf-muted); font-style: italic; }
+.documents-piece code { font-family: var(--cf-font-mono); font-size: 0.86em; }
+
+/* Headings: sized by level, 1 outermost; generous space above, the text beneath follows closely. */
+.documents-heading { font-weight: 600; line-height: 1.25; letter-spacing: 0.005em; padding-top: 0.9em; padding-bottom: 0.2em; }
+.documents-h1 { font-size: 1.85em; padding-top: 1.1em; letter-spacing: 0.01em; }
+.documents-h2 { font-size: 1.5em; }
+.documents-h3 { font-size: 1.28em; }
+.documents-h4 { font-size: 1.12em; }
+.documents-h5 { font-size: 1.02em; font-style: italic; font-weight: 600; }
+.documents-h6 { font-size: 0.95em; font-variant: small-caps; letter-spacing: 0.04em; }
+.documents-flow > .documents-heading:first-child { padding-top: 0.3em; }
+
+/* The one hidden piece ever drawn: a landing whose document had nothing visible. */
+.documents-hidden-piece { color: var(--cf-muted); font-style: italic; }
+.documents-more { color: var(--cf-muted); font-style: italic; font-size: 0.9em; }
+
+/* The caret: a bar at the left edge of the caret piece's text — no band across it (a band says "picked", which a document does not). */
+.documents-piece.is-caret::before {
+  content: "";
+  position: absolute;
+  top: 0.32em;
+  bottom: 0.32em;
+  left: calc(var(--documents-indent) - 13px);
+  width: 3px;
+  border-radius: 2px;
+  background: var(--cf-caret);
+}
+.documents-heading.is-caret::before { top: calc(0.9em + 0.1em); }
+.documents-h1.is-caret::before { top: calc(1.1em + 0.1em); }
+.documents-flow > .documents-heading.is-caret:first-child::before { top: 0.4em; }
+
+/* ---- spans: links, notes, pictures (Documents §6.2) ----------------------------------------------------------------------------- */
+
+.documents-span { color: var(--cf-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; cursor: pointer; border-radius: 2px; }
+.documents-span.is-note { color: var(--documents-note); }
+.documents-span.is-quiet { color: inherit; text-decoration: none; }
+.documents-span.is-quiet:hover { background: color-mix(in srgb, var(--cf-accent) 12%, transparent); }
+.documents-span:not(.is-quiet):hover { text-decoration-thickness: 2px; }
+.documents-glyph { color: var(--cf-accent); text-decoration: none; font-size: 0.9em; padding: 0 0.05em; font-variant-emoji: text; font-family: "Segoe UI Symbol", "Noto Sans Symbols 2", var(--cf-font-ui); }
+.documents-glyph.is-missing { color: var(--cf-faint); }   /* its picture is not in the corpus: named on click, not offered as a link */
+.documents-span.is-span-focus, .documents-span.is-span-focus.is-quiet {
+  background: var(--documents-focus-bg);
+  color: var(--documents-focus-fg);
+  font-weight: 700;
+  text-decoration: none;
+  outline: 1px solid var(--documents-focus-bg);
+}
+.documents-span:focus { outline: none; }
+
+.documents-piece .cf-color { color: inherit; }
+.documents-piece .cf-c-red { color: var(--documents-red) !important; }
+.documents-piece .cf-c-green { color: var(--documents-green) !important; }
+.documents-piece .cf-c-yellow { color: var(--documents-yellow) !important; }
+.documents-piece .cf-c-blue { color: var(--documents-blue) !important; }
+.documents-piece .cf-c-magenta { color: var(--documents-magenta) !important; }
+.documents-piece .cf-c-cyan { color: var(--documents-cyan) !important; }
+.documents-piece .cf-c-brightred { color: var(--documents-brightred) !important; }
+.documents-piece .cf-c-brightgreen { color: var(--documents-brightgreen) !important; }
+.documents-piece .cf-c-brightyellow { color: var(--documents-brightyellow) !important; }
+.documents-piece .cf-c-brightblue { color: var(--documents-brightblue) !important; }
+.documents-piece .cf-c-brightmagenta { color: var(--documents-brightmagenta) !important; }
+.documents-piece .cf-c-brightcyan { color: var(--documents-brightcyan) !important; }
+/* black, white and grey fall back to the text colour: black is invisible on a dark page and white on a light one */
+.documents-piece .cf-c-black, .documents-piece .cf-c-white, .documents-piece .cf-c-grey { color: inherit !important; }
+/* A link's colour is always the reader's accent, never the source's. */
+.documents-span:not(.is-quiet) .cf-color { color: inherit !important; }
+.documents-piece mark { background: var(--cf-mark-bg); color: var(--cf-mark-fg, inherit); }
+/* Query mode's marks (§3.10) are not the author's highlighter, even inside one. */
+.documents-piece mark.cf-kw, .documents-note mark.cf-kw { background: var(--cf-kw-bg); color: var(--cf-kw-fg); padding: 0; }
+.documents-piece mark .documents-span { color: inherit; }
+
+/* PICTURES (§6.8, pictures.js): a block at its glyph — the line that carries it, then the picture, then the reading goes on — sized to the
+   reading column, never taller than most of the pane, centred when narrower than the column, with a caption from its alt text when that is
+   words. The box has the picture's own aspect ratio (--pw/--ph, its natural size) BEFORE the picture arrives whenever the size is known, so an
+   arrival moves nothing; the same rule sizes the box and the picture. A small picture (an icon, a footnote marker) is drawn in the line. */
+.documents-picture {
+  --documents-picture-max-h: min(70vh, 34em);
+  --documents-picture-scale: 2;   /* a converted corpus's pictures were made for a 96-dpi screen: drawn at twice that, bounded by the column */
+  display: block;
+  margin: 0.55em 0 0.65em;
+  text-align: center;
+  line-height: 1.35;
+  text-indent: 0;
+  /* A picture inside a link ([![alt](x)](x)) must not read as link text. */
+  color: var(--cf-muted);
+  text-decoration: none;
+  font-weight: normal;
+  font-style: normal;
+}
+.documents-picture img, .documents-picture-box {
+  display: block;
+  margin: 0 auto;
+  width: min(calc(var(--pw) * var(--documents-picture-scale) * 1px), 100%, calc(var(--documents-picture-max-h) * var(--pw) / var(--ph)));
+  height: auto;
+  aspect-ratio: var(--pw) / var(--ph);
+  max-width: 100%;
+  object-fit: contain;
+  cursor: zoom-in;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--cf-border) 70%, transparent);
+  background: color-mix(in srgb, var(--cf-surface) 60%, transparent);
+}
+.documents-picture-box { cursor: default; }
+/* inline-block: an underline from a link the picture sits in ([![alt](x)](x)) cannot reach into it (decorations stop at atomic inlines) */
+.documents-caption {
+  display: inline-block;
+  max-width: min(60ch, 100%);
+  margin: 0.4em auto 0;
+  font-family: var(--cf-font-ui);
+  font-size: 0.8em;
+  color: var(--cf-muted);
+  font-style: italic;
+  cursor: zoom-in;
+}
+/* A glyph whose picture is drawn below it stays (it is what TAB and a click reach) but steps back; one drawn in its line IS the picture. */
+.documents-glyph.has-picture:not(.is-inline-picture) { color: var(--cf-faint); font-size: 0.75em; }
+.documents-glyph.is-inline-picture { padding: 0 0.1em; }
+.documents-inline-picture { display: inline-block; vertical-align: -0.12em; max-height: 1.4em; width: auto; height: auto; cursor: zoom-in; }
+.documents-glyph.is-span-focus .documents-inline-picture { outline: 2px solid var(--documents-focus-bg); }
+/* In the dark theme a picture that stands for words in the line (black on white: a word in another script, a footnote marker) is inverted with its hues
+   kept, so the line does not carry a white box per word; a picture drawn below its line is shown as it is. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .documents-inline-picture { filter: invert(0.9) hue-rotate(180deg); } }
+:root[data-theme="dark"] .documents-inline-picture { filter: invert(0.9) hue-rotate(180deg); }
+/* ... and a picture below its line is only dimmed a little, as a white page would be. */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .documents-picture img { filter: brightness(0.9); } }
+:root[data-theme="dark"] .documents-picture img { filter: brightness(0.9); }
+
+/* ---- pre-formatted pieces: they do not wrap, and slide sideways together (Documents §3.4) ----------------------------------------- */
+
+.documents-slide { overflow-x: hidden; max-width: 100%; }
+.documents-slide > pre {
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+  margin: 0.3em 0;
+  padding: 0.6em 0.9em;
+  background: var(--documents-code-bg);
+  border: 1px solid var(--cf-rule);
+  border-radius: var(--cf-radius);
+  font: 0.8em/1.5 var(--cf-font-mono);
+  white-space: pre;
+}
+.documents-slide > table {
+  width: max-content;
+  margin: 0.35em 0;
+  border-collapse: collapse;
+  font: 0.86em/1.45 var(--cf-font-ui);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.documents-slide th, .documents-slide td { padding: 0.25em 0.9em; border-bottom: 1px solid var(--cf-rule); text-align: left; }
+.documents-slide th { font-weight: 600; border-bottom-color: var(--cf-border); }
+.documents-slide tbody tr:last-child td { border-bottom: 0; }
+
+/* ---- the note panel (Documents §6.6) --------------------------------------------------------------------------------------------- */
+
+.documents-note {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: min(calc(var(--documents-measure) + 2 * var(--documents-gutter)), calc(100% - 24px));
+  box-sizing: border-box;
+  z-index: 5;
+  border-top: 3px solid var(--documents-note);
+}
+.documents-note[hidden] { display: none; }
+.documents-note-title {
+  padding: 6px 14px 2px;
+  font: 600 11px/1.2 var(--cf-font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--documents-note);
+}
+.documents-note-body {
+  padding: 2px 14px 10px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font: 15.5px/1.5 var(--cf-font-serif);
+  outline: none;
+}
+
+/* ---- tooltip ----------------------------------------------------------------------------------------------------------------------- */
+
+.documents-tip {
+  position: absolute;
+  z-index: 30;
+  max-width: 60ch;
+  padding: 4px 8px;
+  border-radius: var(--cf-radius);
+  background: var(--documents-tip-bg);
+  color: var(--documents-tip-fg);
+  font: 12px/1.4 var(--cf-font-ui);
+  pointer-events: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.2);
+}
+.documents-tip.is-wide {
+  max-width: min(96ch, calc(100% - 4ch));
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 8;
+  line-clamp: 8;
+  overflow: hidden;
+}
+.documents-tip[hidden] { display: none; }
+
+/* ---- modal layers: record panel, contents, file viewer ------------------------------------------------------------------------- */
+
+.documents-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.22);
+}
+.documents-layer.is-covered { background: transparent; }
+.documents-layer-box {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(96ch, calc(100% - 32px));
+  height: min(720px, calc(100% - 48px));
+}
+.documents-layer-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px 8px 14px;
+  border-bottom: 1px solid var(--cf-rule);
+  font: 600 13px/1.2 var(--cf-font-ui);
+}
+.documents-layer-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.documents-layer-close { border: 0; background: none; color: var(--cf-muted); font: 18px/1 var(--cf-font-ui); cursor: pointer; padding: 0 4px; }
+.documents-layer-close:hover { color: var(--cf-fg); }
+.documents-layer-body { min-height: 0; position: relative; }
+.documents-layer-foot { padding: 5px 14px; border-top: 1px solid var(--cf-rule); font-size: 11px; color: var(--cf-faint); }
+.documents-pager {
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  padding: 10px 14px;
+  overflow: auto;
+  font: 12.5px/1.55 var(--cf-font-mono);
+  white-space: pre;
+  outline: none;
+}
+.documents-pager.is-wrapped { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* A video or a sound the store holds, played in the file viewer (overlays.js FileViewer #openMedia). */
+.documents-media { display: block; max-width: 100%; max-height: 100%; margin: auto; }
+
+.documents-toc { position: relative; height: 100%; overflow: auto; outline: none; }
+.documents-toc-spacer { width: 1px; }
+.documents-toc-items { position: absolute; inset: 0 0 auto 0; }
+.documents-toc-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 24px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 13.5px/24px var(--cf-font-serif);
+  cursor: default;
+  display: block;
+}
+.documents-toc-row.is-body { color: var(--cf-muted); font-size: 12.5px; }
+.documents-toc-row.is-selected { background: var(--cf-selection); }
+.documents-toc-message { position: absolute; inset: 0 0 auto 0; padding: 24px; text-align: center; font: var(--cf-size, 14px)/1.5 var(--cf-font-ui); }
+.documents-toc-message[hidden] { display: none; }

@@ -1,0 +1,398 @@
+/* WebAtomicFileDatabaseExplorer theme: tokens on :root, light by default, dark from prefers-color-scheme (or data-theme="dark" on <html>; data-theme="light"
+   forces light). Panels use the tokens (var(--cf-…)) rather than colours of their own, so both themes come for free. No web fonts. */
+
+:root {
+  color-scheme: light dark;
+
+  /* surfaces */
+  --cf-bg: #fbfaf7;
+  --cf-surface: #f2f0ea;          /* top bar, status line, table headers */
+  --cf-raised: #ffffff;           /* overlays, popups */
+  --cf-border: #d9d5ca;
+  --cf-rule: #e8e5dc;             /* hairlines inside a panel */
+
+  /* text */
+  --cf-fg: #1d1c1a;
+  --cf-muted: #6b675e;
+  --cf-faint: #9a958a;
+
+  /* accent and states */
+  --cf-accent: #1f5fa8;           /* links, the active tab */
+  --cf-accent-fg: #ffffff;
+  --cf-quiet-link: inherit;       /* "quiet" links read as prose */
+  --cf-focus: #2f7de1;
+  --cf-selection: #dde8f6;        /* the selected row of a list */
+  --cf-caret: #c2410c;            /* the reading caret marker */
+  --cf-mark-bg: #fde68a;          /* the author's highlighter (<mark> in a document) */
+  --cf-mark-fg: inherit;
+  --cf-kw-bg: #d9f99d;            /* a search's match (mark.cf-kw: KWIC, query mode, the drill's file): never the author's yellow */
+  --cf-kw-fg: #111111;
+  --cf-error: #b42318;
+  --cf-warn: #a15c07;
+  --cf-note: #9b2c8c;             /* note / popup links and the note panel's rule */
+  --cf-focus-bg: #fde047;         /* a keyboard-focused span in running text (TAB through links) */
+  --cf-focus-fg: #111111;
+  --cf-tip-bg: #1f2937;           /* tooltips */
+  --cf-tip-fg: #f9fafb;
+
+  /* type */
+  --cf-font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --cf-font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --cf-font-serif: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+  --cf-size: 14px;
+  --cf-size-small: 12px;
+  --cf-reading-size: 17px;
+  --cf-reading-measure: 72ch;
+
+  /* rhythm (dense, like the model) */
+  --cf-gap: 8px;
+  --cf-row: 24px;                  /* one list / table row */
+  --cf-radius: 4px;
+  --cf-bar-height: 36px;
+  --cf-status-height: 24px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --cf-bg: #16171a;
+    --cf-surface: #1e2024;
+    --cf-raised: #25282d;
+    --cf-border: #363a41;
+    --cf-rule: #2a2d33;
+    --cf-fg: #e6e4df;
+    --cf-muted: #a19d94;
+    --cf-faint: #6f6c66;
+    --cf-accent: #7fb2f0;
+    --cf-accent-fg: #0d1117;
+    --cf-focus: #7fb2f0;
+    --cf-selection: #28374b;
+    --cf-caret: #fb923c;
+    --cf-mark-bg: #6b5412;
+    --cf-mark-fg: #fff7db;
+    --cf-kw-bg: #3c5a12;
+    --cf-kw-fg: #f2fde0;
+    --cf-error: #f97066;
+    --cf-warn: #f5b041;
+    --cf-note: #f0a6e8;
+    --cf-focus-bg: #facc15;
+    --cf-focus-fg: #111111;
+    --cf-tip-bg: #e5e7eb;
+    --cf-tip-fg: #111827;
+  }
+}
+
+:root[data-theme="dark"] {
+  --cf-bg: #16171a;
+  --cf-surface: #1e2024;
+  --cf-raised: #25282d;
+  --cf-border: #363a41;
+  --cf-rule: #2a2d33;
+  --cf-fg: #e6e4df;
+  --cf-muted: #a19d94;
+  --cf-faint: #6f6c66;
+  --cf-accent: #7fb2f0;
+  --cf-accent-fg: #0d1117;
+  --cf-focus: #7fb2f0;
+  --cf-selection: #28374b;
+  --cf-caret: #fb923c;
+  --cf-mark-bg: #6b5412;
+  --cf-mark-fg: #fff7db;
+  --cf-kw-bg: #3c5a12;
+  --cf-kw-fg: #f2fde0;
+  --cf-error: #f97066;
+  --cf-warn: #f5b041;
+  --cf-note: #f0a6e8;
+  --cf-focus-bg: #facc15;
+  --cf-focus-fg: #111111;
+  --cf-tip-bg: #e5e7eb;
+  --cf-tip-fg: #111827;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  background: var(--cf-bg);
+  color: var(--cf-fg);
+  font: var(--cf-size)/1.4 var(--cf-font-ui);
+}
+
+/* ---- the shell: top bar, one visible panel, status line ------------------------------------------------------------------------ */
+
+.cf-app {
+  display: grid;
+  grid-template-rows: var(--cf-bar-height) auto minmax(0, 1fr) var(--cf-status-height);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.cf-top {
+  display: flex;
+  align-items: stretch;
+  gap: var(--cf-gap);
+  padding: 0 var(--cf-gap) 0 12px;
+  background: var(--cf-surface);
+  border-bottom: 1px solid var(--cf-border);
+  min-width: 0;
+}
+
+.cf-product {
+  align-self: center;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.cf-corpus-name {
+  align-self: center;
+  color: var(--cf-muted);
+  font-family: var(--cf-font-mono);
+  font-size: var(--cf-size-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 30ch;
+}
+.cf-corpus-name:not(:empty)::before { content: "/ "; color: var(--cf-faint); }
+
+.cf-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.cf-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--cf-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.cf-tab:hover { color: var(--cf-fg); }
+.cf-tab.is-active, .cf-tab[aria-selected="true"] { color: var(--cf-fg); border-bottom-color: var(--cf-accent); font-weight: 600; }
+.cf-tab kbd {
+  font: var(--cf-size-small) var(--cf-font-mono);
+  color: var(--cf-faint);
+}
+
+/* Placed by row: the pictures bar's slot (row 2) is empty, and so takes no height, until a page from file:// asks for its pictures folder. */
+/* Data the page does not trust is read by the explorer inside a sandboxed frame that is the whole page (shell/host.js). */
+.cf-frame {
+  display: block;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  border: 0;
+}
+
+.cf-app > .cf-top { grid-row: 1; }
+.cf-app > .cf-bar-slot { grid-row: 2; min-width: 0; }
+.cf-app > .cf-bodies { grid-row: 3; }
+.cf-app > .cf-status { grid-row: 4; }
+
+/* ---- "Pictures are in …": the second folder a page from file:// reads its pictures from (shell/pictures.js) ---------------------- */
+
+.cf-picturesbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 5px 12px;
+  background: color-mix(in srgb, var(--cf-accent) 7%, var(--cf-bg));
+  border-bottom: 1px solid var(--cf-border);
+  font-size: var(--cf-size-small);
+  color: var(--cf-muted);
+  min-width: 0;
+}
+.cf-picturesbar[data-over="true"] { background: var(--cf-selection); outline: 2px dashed var(--cf-accent); outline-offset: -3px; }
+.cf-picturesbar-text { min-width: 0; overflow-wrap: anywhere; }
+.cf-picturesbar-path { font-family: var(--cf-font-mono); color: var(--cf-fg); }
+.cf-picturesbar-pick, .cf-picturesbar-choose {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  background: var(--cf-raised);
+  color: var(--cf-fg);
+  font: inherit;
+  cursor: pointer;
+  position: relative;
+}
+.cf-picturesbar-pick { background: var(--cf-accent); border-color: var(--cf-accent); color: var(--cf-accent-fg); font-weight: 600; }
+.cf-picturesbar-choose:focus-within { outline: 2px solid var(--cf-focus); outline-offset: 1px; }
+.cf-picturesbar-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.cf-picturesbar-drop { color: var(--cf-faint); }
+.cf-picturesbar-error { color: var(--cf-error); }
+.cf-picturesbar-close {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--cf-muted);
+  font: 16px/1 var(--cf-font-ui);
+  padding: 2px 6px;
+  cursor: pointer;
+  border-radius: var(--cf-radius);
+}
+.cf-picturesbar-close:hover { color: var(--cf-fg); background: var(--cf-surface); }
+
+/* min-width: 0 — a grid item's automatic minimum is its content's width, so without it one wide row of a panel would widen the page. */
+.cf-bodies { min-height: 0; min-width: 0; position: relative; }
+.cf-panel { height: 100%; min-height: 0; overflow: auto; }
+.cf-panel[hidden] { display: none; }
+
+.cf-placeholder {
+  margin: 48px auto;
+  max-width: 48ch;
+  text-align: center;
+  color: var(--cf-muted);
+}
+
+.cf-status {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  background: var(--cf-surface);
+  border-top: 1px solid var(--cf-border);
+  font: var(--cf-size-small)/1 var(--cf-font-mono);
+  color: var(--cf-muted);
+  white-space: nowrap;
+  min-width: 0;
+}
+.cf-status-message { color: var(--cf-fg); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cf-status-message[data-tone="error"] { color: var(--cf-error); }
+.cf-status-message[data-tone="warn"] { color: var(--cf-warn); }
+.cf-status-link { color: var(--cf-accent); }
+.cf-status-link::after { content: " ↗"; }   /* it opens a new tab */
+.cf-status-activity { overflow: hidden; text-overflow: ellipsis; }
+.cf-status-destination { color: var(--cf-accent); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cf-status-corpus { margin-left: auto; flex: none; }
+
+.cf-status-spinner {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--cf-border);
+  border-top-color: var(--cf-accent);
+  border-radius: 50%;
+  animation: cf-spin 0.8s linear infinite;
+}
+.cf-status-spinner[hidden] { display: none; }
+@keyframes cf-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cf-status-spinner { animation-duration: 2.4s; } }
+
+/* ---- shared vocabulary the panels may use --------------------------------------------------------------------------------------- */
+
+:focus-visible { outline: 2px solid var(--cf-focus); outline-offset: -2px; }
+
+a, .cf-link { color: var(--cf-accent); text-decoration: underline; text-underline-offset: 2px; }
+.cf-link-quiet { color: var(--cf-quiet-link); text-decoration: none; }
+
+mark, .cf-mark { background: var(--cf-mark-bg); color: var(--cf-mark-fg); border-radius: 2px; padding: 0 1px; }
+/* A search's match (core/querymarks.js, the hit list's KWIC): its own colour, so it never reads as the author's highlighter; no padding, so marking
+   text never re-wraps it. The current match (CTRL+← / →) is outlined in the caret's colour. */
+mark.cf-kw { background: var(--cf-kw-bg); color: var(--cf-kw-fg); padding: 0; border-radius: 1px; }
+mark.cf-kw.is-current { outline: 2px solid var(--cf-caret); outline-offset: 1px; }
+
+/* THE KEYS PAGE (shell/help.js, F1 / ?): a modal dialog over the page, its tables from the one key table. */
+.cf-help { max-width: min(96ch, calc(100vw - 4ch)); max-height: calc(100dvh - 4rem); padding: 0; border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius); background: var(--cf-raised); color: var(--cf-fg); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25); }
+.cf-help::backdrop { background: rgba(0, 0, 0, 0.35); }
+.cf-help-inner { display: flex; flex-direction: column; max-height: calc(100dvh - 4rem); }
+.cf-help-title { margin: 0; padding: 8px 12px; font-size: 1rem; border-bottom: 1px solid var(--cf-rule); background: var(--cf-surface); }
+.cf-help-body { overflow: auto; padding: 4px 12px 8px; }
+.cf-help-body h3 { margin: 12px 0 4px; font-size: var(--cf-size); }
+.cf-help-table { border-collapse: collapse; width: 100%; }
+.cf-help-table th, .cf-help-table td { text-align: left; vertical-align: top; padding: 2px 8px 2px 0; border-bottom: 1px solid var(--cf-rule); }
+.cf-help-table th { white-space: nowrap; font-family: var(--cf-font-mono); font-weight: normal; }
+.cf-help-about { margin: 12px 0 0; color: var(--cf-muted); white-space: pre-wrap; }
+.cf-help-foot { display: flex; justify-content: flex-end; padding: 8px 12px; border-top: 1px solid var(--cf-rule); }
+.cf-help-button { width: 1.75rem; align-self: center; height: 1.6rem; border: 1px solid var(--cf-border); border-radius: var(--cf-radius);
+  background: transparent; color: var(--cf-fg); font: inherit; cursor: pointer; }
+.cf-help-button:hover { background: var(--cf-raised); }
+
+.cf-mono { font-family: var(--cf-font-mono); font-variant-numeric: tabular-nums; }
+.cf-muted { color: var(--cf-muted); }
+.cf-reading { font-family: var(--cf-font-serif); font-size: var(--cf-reading-size); line-height: 1.55; max-width: var(--cf-reading-measure); }
+
+/* A list or grid row; add .is-selected for the pick. */
+.cf-row { min-height: var(--cf-row); display: flex; align-items: center; padding: 0 var(--cf-gap); }
+.cf-row.is-selected, [aria-selected="true"].cf-row { background: var(--cf-selection); }
+
+.cf-field {
+  font: var(--cf-size) var(--cf-font-mono);
+  color: var(--cf-fg);
+  background: var(--cf-raised);
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  padding: 4px 8px;
+  min-width: 0;
+}
+.cf-field:focus { outline: 2px solid var(--cf-focus); outline-offset: -1px; }
+
+.cf-overlay {
+  background: var(--cf-raised);
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+
+/* ---- "Open database…": the page with no store named (shell/opener.js) ---------------------------------------------------------- */
+
+.cf-opener {
+  max-width: 60ch;
+  margin: 12vh auto 0;
+  padding: 0 16px;
+}
+.cf-opener-title { font-size: 20px; font-weight: 650; margin: 0 0 12px; }
+.cf-opener-intro, .cf-opener-why, .cf-opener-note { color: var(--cf-muted); margin: 0 0 16px; }
+.cf-opener-note { font-size: 0.9em; margin-top: 12px; }
+.cf-opener-why { color: var(--cf-warn); }
+.cf-opener-actions { display: flex; flex-wrap: wrap; gap: var(--cf-gap); margin: 0 0 12px; }
+.cf-opener-pick, .cf-opener-choose {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  background: var(--cf-raised);
+  color: var(--cf-fg);
+  font: inherit;
+  cursor: pointer;
+}
+.cf-opener-pick, .cf-opener-primary { background: var(--cf-accent); border-color: var(--cf-accent); color: var(--cf-accent-fg); font-weight: 600; }
+.cf-opener-choose { position: relative; }
+.cf-opener-choose:focus-within { outline: 2px solid var(--cf-focus); outline-offset: 1px; }
+/* The input is the whole label, invisible: the label is what shows, the input is what is clicked and focused. */
+.cf-opener-input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+.cf-opener[data-busy="true"] .cf-opener-actions { opacity: 0.6; }
+.cf-opener-drop {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  border: 2px dashed var(--cf-border);
+  border-radius: var(--cf-radius);
+  color: var(--cf-muted);
+  margin: 0 0 12px;
+}
+.cf-opener-drop[data-over="true"] { border-color: var(--cf-accent); color: var(--cf-accent); background: var(--cf-selection); }
+.cf-opener-error { color: var(--cf-error); margin: 0 0 12px; overflow-wrap: anywhere; }
+.cf-opener-error[hidden] { display: none; }
+.cf-opener-note { color: var(--cf-faint); font-size: var(--cf-size-small); margin: 0; }
+
+@media (max-width: 640px) {
+  .cf-top { padding: 0 8px; }
+  .cf-corpus-name { display: none; }
+  .cf-tab { padding: 0 8px; }
+  .cf-tab kbd { display: none; }
+}

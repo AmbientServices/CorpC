@@ -1,0 +1,220 @@
+/* The Search panel. Theme tokens only (shell/theme.css), so light and dark come for free. Row metrics are fixed because the hit list is
+   virtualized by position: one hit = two 20px rows (hitlist.js LINE_PX / ITEM_PX). */
+
+/* (2026-11-20) the "search in" drop-down above the documents' search and a table's (panels/logs) */
+.search-screen {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+.search-screen > [hidden] { display: none; }
+.search-target-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px;
+  background: var(--cf-bg);
+}
+.search-target-label, .search-target-hint { color: var(--cf-muted); }
+.search-logs { min-height: 0; height: 100%; }
+
+.search {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--cf-bg);
+}
+.search[data-mode="drill"] { grid-template-rows: minmax(0, 1fr); }
+
+/* ---- the query line: read-only prefix + the field ---------------------------------------------------------------------------- */
+
+.search-line {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 6px var(--cf-gap);
+  border-bottom: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+  min-width: 0;
+}
+.search-line[hidden] { display: none; }
+
+.search-prefix {
+  flex: none;
+  white-space: pre;
+  color: var(--cf-muted);
+  padding: 0 0 0 2px;
+  user-select: none;
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.search-prefix[hidden] { display: none; }
+
+.search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: var(--cf-size)/1.4 var(--cf-font-mono);
+  padding: 3px 6px;
+  color: var(--cf-fg);
+  background: var(--cf-raised);
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+}
+
+/* The Stemming setting (2026-11-02): at the end of the query line, marked while it names a language. */
+.search-stemming {
+  flex: none;
+  margin-left: var(--cf-gap);
+  max-width: 14em;
+  font: var(--cf-size)/1.4 var(--cf-font-mono);
+  padding: 3px 4px;
+  color: var(--cf-muted);
+  background: var(--cf-raised);
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+}
+.search[data-stemming]:not([data-stemming="off"]) .search-stemming { color: var(--cf-fg); border-color: var(--cf-accent); }
+
+.search-probe { font: var(--cf-size)/1.4 var(--cf-font-mono); }
+.search-probe, .search-hits-probe {
+  position: absolute;
+  visibility: hidden;
+  white-space: pre;
+  pointer-events: none;
+}
+
+/* ---- the splits: query tree 20/80 (the Contents pane's default width), drill 40/60 ------------------------------------------- */
+
+.search-split {
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  min-height: 0;
+  height: 100%;
+}
+.search-split-query { grid-template-columns: 20% minmax(0, 1fr); }
+.search-split[hidden] { display: none; }
+
+.search-pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+  border-right: 1px solid var(--cf-border);
+}
+.search-pane:last-child { border-right: 0; }
+
+.search-pane-title {
+  font: var(--cf-size-small)/1 var(--cf-font-mono);
+  color: var(--cf-muted);
+  padding: 6px var(--cf-gap);
+  border-bottom: 1px solid var(--cf-rule);
+  background: var(--cf-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-tree, .search-hits, .search-viewer {
+  min-height: 0;
+  overflow: auto;
+  outline: none;
+}
+.search-tree:focus-visible, .search-hits:focus-visible, .search-viewer:focus-visible,
+.search-tree:focus, .search-hits:focus, .search-viewer:focus { box-shadow: inset 0 0 0 2px var(--cf-focus); }
+
+/* ---- the query tree ---------------------------------------------------------------------------------------------------------- */
+
+.search-tree { overflow-x: hidden; padding: 2px 0; }
+.search-tree-row {
+  white-space: pre;
+  min-height: 20px;
+  height: 20px;
+  line-height: 20px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  cursor: default;
+}
+.search-tree-row.is-error-head { color: var(--cf-error); font-weight: 600; }
+.search-tree-row.is-error { color: var(--cf-error); white-space: pre-wrap; height: auto; }
+
+/* ---- the hit list (virtualized: absolutely positioned items inside a spacer) --------------------------------------------------- */
+
+.search-hits { position: relative; overflow-x: hidden; }
+.search-hits-spacer { position: relative; width: 100%; }
+.search-hit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 40px;
+  padding: 0 8px;
+  cursor: default;
+  border-bottom: 1px solid transparent;
+}
+.search-hit-ref, .search-hit-kwic {
+  height: 20px;
+  line-height: 20px;
+  white-space: pre;
+  overflow: hidden;
+}
+.search-hit-ref { color: var(--cf-fg); }
+.search-hit-kwic { color: var(--cf-muted); }
+.search-hit[data-state="loading"] .search-hit-ref, .search-hit.is-unavailable .search-hit-ref { color: var(--cf-faint); font-style: italic; }
+/* Both rows of the selected pair are highlighted, the band running to the right edge. */
+.search-hit.is-selected { background: var(--cf-selection); }
+.search-hit.is-selected .search-hit-kwic { color: var(--cf-fg); }
+.search-hit mark.cf-kw { padding: 0; border-radius: 1px; }
+
+/* ---- the suggestion overlay -------------------------------------------------------------------------------------------------- */
+
+.search-overlay {
+  position: absolute;
+  z-index: 20;
+  max-height: calc(8 * 22px + 4px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1px 0;
+  background: var(--cf-raised);
+  color: var(--cf-fg);
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+}
+.search-overlay[hidden] { display: none; }
+.search-suggestion {
+  height: 22px;
+  line-height: 22px;
+  padding: 0 0.5ch;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.search-suggestion.is-selected { background: var(--cf-selection); }
+.search-suggestion:hover:not(.is-selected) { background: var(--cf-surface); }
+
+/* ---- the drill view ---------------------------------------------------------------------------------------------------------- */
+
+.search-drill {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  height: 100%;
+}
+.search-drill[hidden] { display: none; }
+.search-drill-title {
+  font-weight: 600;
+  padding: 6px var(--cf-gap);
+  border-bottom: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+}
+
+.search-viewer { position: relative; padding: 4px var(--cf-gap); }
+.search-viewer-text { margin: 0; font: inherit; white-space: pre; tab-size: 4; }
+.search-viewer.is-wrapped .search-viewer-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.search-viewer.is-binary .search-viewer-text { white-space: pre; }
+.search-viewer-unavailable { text-align: center; color: var(--cf-muted); padding-top: 3em; white-space: pre-wrap; }

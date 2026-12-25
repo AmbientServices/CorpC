@@ -1,0 +1,73 @@
+/* The Logs panel. Theme tokens only (shell/theme.css), so light and dark come for free. Row metrics are fixed because the entry list is virtualized by
+   position: one entry = two 20px rows (panel.js ROW_PX / ITEM_PX). */
+
+.logs {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--cf-bg);
+}
+
+.logs-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--cf-gap);
+  border-bottom: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+  min-width: 0;
+}
+.logs-line [hidden] { display: none; }
+.logs-from, .logs-to { width: 15em; }
+.logs-input { flex: 1 1 auto; min-width: 8em; }
+
+.logs-body {
+  display: grid;
+  grid-template-columns: minmax(10em, 20%) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.logs-tree {
+  margin: 0;
+  padding: 4px var(--cf-gap);
+  list-style: none;
+  overflow: auto;
+  border-right: 1px solid var(--cf-border);
+  white-space: pre;
+  font-size: var(--cf-size-small);
+}
+.logs-error { color: var(--cf-error); white-space: pre-wrap; }
+
+.logs-hits { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.logs-hits[hidden] { display: none; }
+.logs-hits-title { padding: 2px var(--cf-gap); color: var(--cf-muted); border-bottom: 1px solid var(--cf-border); }
+.logs-viewport { position: relative; overflow: auto; outline: none; }
+.logs-spacer { width: 1px; }
+.logs-rows { position: absolute; inset: 0 0 auto 0; }
+.logs-hit { position: absolute; left: 0; right: 0; height: 40px; padding: 0 var(--cf-gap); cursor: default; }
+.logs-ref, .logs-matched { height: 20px; line-height: 20px; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.logs-matched { color: var(--cf-muted); }
+.logs-selected { background: var(--cf-focus-bg); color: var(--cf-focus-fg); }
+.logs-selected .logs-matched { color: inherit; }
+
+.logs-record { margin: 0; padding: 6px var(--cf-gap); overflow: auto; outline: none; white-space: pre; }
+.logs-record[hidden] { display: none; }
+.logs-mark { background: var(--cf-kw-bg); color: var(--cf-kw-fg); }
+.logs-current { outline: 2px solid var(--cf-focus-bg); }
+
+.logs-overlay {
+  position: absolute;
+  top: 34px;
+  right: var(--cf-gap);
+  margin: 0;
+  padding: 2px 0;
+  list-style: none;
+  max-width: 40ch;
+  background: var(--cf-raised);
+  border: 1px solid var(--cf-border);
+  z-index: 5;
+}
+.logs-overlay[hidden] { display: none; }
+.logs-suggest { padding: 0 6px; white-space: pre; overflow: hidden; text-overflow: ellipsis; }

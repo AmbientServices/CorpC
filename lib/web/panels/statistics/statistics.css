@@ -1,0 +1,68 @@
+/* The Statistics panel. Theme tokens only (shell/theme.css), so light and dark come for free; the chart's own colours are presentation attributes
+   (chart.js), overridden here for the page. */
+
+.stats {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--cf-bg);
+}
+
+.stats-line-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px var(--cf-gap);
+  border-bottom: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+  min-width: 0;
+}
+.stats-line-bar [hidden] { display: none; }
+.stats-from, .stats-to { width: 15em; }
+
+.stats-body {
+  display: grid;
+  grid-template-columns: minmax(12em, 24%) minmax(0, 1fr);
+  min-height: 0;
+}
+
+.stats-list {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  overflow: auto;
+  border-right: 1px solid var(--cf-border);
+  font-size: var(--cf-size-small);
+}
+.stats-list:focus { outline: none; }
+.stats-series, .stats-item { padding: 1px var(--cf-gap); white-space: nowrap; cursor: default; }
+.stats-series { color: var(--cf-muted); }
+.stats-item { padding-left: calc(var(--cf-gap) + 1.5em); }
+.stats-list [aria-selected="true"] { background: var(--cf-selection); }
+.stats-list:focus [aria-selected="true"] { background: var(--cf-focus-bg); color: var(--cf-focus-fg); }
+
+.stats-frame-box {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px var(--cf-gap);
+}
+.stats-title { color: var(--cf-muted); font-size: var(--cf-size-small); }
+.stats-chart { min-height: 0; overflow: hidden; }
+.stats-summary { color: var(--cf-muted); font-size: var(--cf-size-small); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats-note { color: var(--cf-muted); padding: var(--cf-gap) 0; }
+
+.stats-svg .stats-grid { stroke: var(--cf-rule); }
+.stats-svg .stats-label { fill: var(--cf-muted); }
+.stats-svg .stats-frame { stroke: var(--cf-border); }
+.stats-svg .stats-line { stroke: var(--cf-accent); }
+.stats-svg .stats-dot, .stats-svg .stats-bar { fill: var(--cf-accent); }
+
+/* (2026-11-19) Saved views: a row of their own in the list, and a legend line a statistic under the chart, its ■ in the line's own colour. The
+   view's line and bar colours are the view's, so the theme's accent above does not reach them. */
+.stats-view { padding: 1px var(--cf-gap); white-space: nowrap; cursor: default; }
+.stats-legend { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stats-legend.missing { opacity: 0.6; }
