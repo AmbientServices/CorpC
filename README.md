@@ -4,6 +4,8 @@ Public domain books as a ready-to-serve static site: the web explorer of
 [AtomicFileDatabase](https://github.com/AmbientServices/AtomicFileDatabase) and a fully indexed store to read and search with it.
 There is no source code here, only built output.
 
+**Try it: <https://ambientservices.github.io/CorpC/>**
+
 | Path | What it is |
 |---|---|
 | `index.html`, `lib/`, `media-sw.js` | the built web explorer |
